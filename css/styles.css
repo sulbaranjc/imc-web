@@ -220,6 +220,67 @@ body {
   display: none;
 }
 
+/* --- Ventana modal (dialog) --- */
+.modal {
+  margin: auto;
+  width: min(92vw, 500px);
+  border: none;
+  border-radius: var(--radio);
+  padding: 1.25rem 1.25rem 1.5rem;
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+.modal[open] {
+  animation: aparecer 0.25s ease;
+}
+
+.modal::backdrop {
+  background: rgba(15, 23, 42, 0.6);
+}
+
+.modal__cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.modal__cabecera h2 {
+  font-size: 1.3rem;
+  color: var(--color-primario-oscuro);
+}
+
+.modal__cerrar {
+  background: none;
+  border: none;
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--color-texto-suave);
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--radio);
+}
+
+.modal__cerrar:hover,
+.modal__cerrar:focus-visible {
+  background: var(--color-borde);
+  color: var(--color-texto);
+}
+
+.modal .resultado {
+  margin-top: 0;
+  padding-bottom: 2.5rem; /* espacio para las etiquetas de la barra */
+  box-shadow: none;
+  animation: none;
+}
+
+.modal__acciones {
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
 .resultado__valor {
   font-size: 1.2rem;
   margin-bottom: 0.5rem;

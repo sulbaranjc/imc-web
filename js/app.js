@@ -15,6 +15,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // Referencias a elementos del DOM
   var form = document.getElementById("imc-form");
+  var modal = document.getElementById("modal-resultado");
   var resultado = document.getElementById("resultado");
   var imcValor = document.getElementById("imc-valor");
   var imcCategoria = document.getElementById("imc-categoria");
@@ -60,13 +61,32 @@ document.addEventListener("DOMContentLoaded", function () {
     porcentaje = Math.min(Math.max(porcentaje, 0), 100);
     imcBarra.style.setProperty("--posicion", porcentaje + "%");
 
-    // Mostrar el resultado (quitar clase oculto)
-    resultado.classList.remove("oculto");
+    // Mostrar el resultado en la ventana modal
+    if (!modal.open) {
+      modal.showModal();
+    }
+  });
+
+  // Cerrar la modal con los botones
+  document.getElementById("modal-cerrar").addEventListener("click", function () {
+    modal.close();
+  });
+  document.getElementById("modal-aceptar").addEventListener("click", function () {
+    modal.close();
+  });
+
+  // Cerrar al hacer clic en el fondo (fuera del contenido)
+  modal.addEventListener("click", function (evento) {
+    if (evento.target === modal) {
+      modal.close();
+    }
   });
 
   // Evento: limpiar formulario
   form.addEventListener("reset", function () {
-    resultado.classList.add("oculto");
+    if (modal.open) {
+      modal.close();
+    }
   });
 
   /**

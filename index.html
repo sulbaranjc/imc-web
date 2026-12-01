@@ -69,20 +69,29 @@
         </fieldset>
       </form>
 
-      <!-- Resultado (oculto por defecto) -->
-      <div id="resultado" class="resultado oculto" role="alert" aria-live="polite">
-        <p class="resultado__valor">Tu IMC es: <strong id="imc-valor"></strong></p>
-        <p class="resultado__categoria" id="imc-categoria"></p>
-        <p class="resultado__detalle" id="imc-detalle"></p>
-        <div class="resultado__barra" id="imc-barra">
-          <span class="resultado__etiquetas">
-            <span>Bajo</span>
-            <span>Normal</span>
-            <span>Sobrepeso</span>
-            <span>Obesidad</span>
-          </span>
+      <!-- Resultado: ventana modal -->
+      <dialog id="modal-resultado" class="modal" aria-labelledby="modal-titulo">
+        <div class="modal__cabecera">
+          <h2 id="modal-titulo">Tu resultado</h2>
+          <button type="button" class="modal__cerrar" id="modal-cerrar" aria-label="Cerrar resultado">&times;</button>
         </div>
-      </div>
+        <div id="resultado" class="resultado">
+          <p class="resultado__valor">Tu IMC es: <strong id="imc-valor"></strong></p>
+          <p class="resultado__categoria" id="imc-categoria"></p>
+          <p class="resultado__detalle" id="imc-detalle"></p>
+          <div class="resultado__barra" id="imc-barra">
+            <span class="resultado__etiquetas">
+              <span>Bajo</span>
+              <span>Normal</span>
+              <span>Sobrepeso</span>
+              <span>Obesidad</span>
+            </span>
+          </div>
+        </div>
+        <div class="botones modal__acciones">
+          <button type="button" class="btn btn--primario" id="modal-aceptar">Aceptar</button>
+        </div>
+      </dialog>
     </section>
 
     <!-- Sección: ¿Qué es el IMC? -->
