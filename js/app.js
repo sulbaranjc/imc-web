@@ -61,11 +61,40 @@ document.addEventListener("DOMContentLoaded", function () {
     porcentaje = Math.min(Math.max(porcentaje, 0), 100);
     imcBarra.style.setProperty("--posicion", porcentaje + "%");
 
+    // Dibujar la ilustración según nivel de peso, sexo y contextura
+    mostrarFigura(categoria, sexo, contextura);
+
     // Mostrar el resultado en la ventana modal
     if (!modal.open) {
       modal.showModal();
     }
   });
+
+  // Modales informativas: abrir desde la navegación
+  var botonesAbrir = document.querySelectorAll("[data-modal]");
+  for (var i = 0; i < botonesAbrir.length; i++) {
+    botonesAbrir[i].addEventListener("click", function () {
+      document.getElementById(this.getAttribute("data-modal")).showModal();
+    });
+  }
+
+  // Modales informativas: cerrar con el botón ×
+  var botonesCerrar = document.querySelectorAll("[data-cerrar]");
+  for (var j = 0; j < botonesCerrar.length; j++) {
+    botonesCerrar[j].addEventListener("click", function () {
+      this.closest("dialog").close();
+    });
+  }
+
+  // Todas las modales: cerrar al hacer clic en el fondo
+  var todasModales = document.querySelectorAll("dialog.modal");
+  for (var k = 0; k < todasModales.length; k++) {
+    todasModales[k].addEventListener("click", function (evento) {
+      if (evento.target === this) {
+        this.close();
+      }
+    });
+  }
 
   // Cerrar la modal con los botones
   document.getElementById("modal-cerrar").addEventListener("click", function () {
@@ -88,6 +117,128 @@ document.addEventListener("DOMContentLoaded", function () {
       modal.close();
     }
   });
+
+  // ---------- Ilustración ----------
+
+  /**
+   * Convierte la categoría en un nivel numérico (0-4):
+   * 0 bajo peso, 1 normal, 2 sobrepeso, 3 obesidad I, 4 obesidad II-III.
+   */
+  function obtenerNivel(categoria) {
+    if (categoria.claseContenedor === "resultado--bajo") { return 0; }
+    if (categoria.claseContenedor === "resultado--normal") { return 1; }
+    if (categoria.claseContenedor === "resultado--sobrepeso") { return 2; }
+    return /grado II/.test(categoria.texto) ? 4 : 3;
+  }
+
+  /**
+   * Dibuja la figura y las etiquetas descriptivas.
+   */
+  function mostrarFigura(categoria, sexo, contextura) {
+    var nivel = obtenerNivel(categoria);
+    var nombreSexo = sexo === "mujer" ? "Mujer" : "Hombre";
+    var nombresContextura = { pequena: "pequeña", mediana: "mediana", grande: "grande" };
+    var textoContextura = nombresContextura[contextura] || "mediana";
+
+    var descripcion = nombreSexo + ", contextura " + textoContextura + ": " + categoria.texto;
+    document.getElementById("figura-svg").innerHTML = crearSvgFigura(nivel, sexo, contextura, descripcion);
+
+    document.getElementById("figura-chips").innerHTML =
+      '<span class="chip">' + nombreSexo + "</span>" +
+      '<span class="chip">Contextura ' + textoContextura + "</span>" +
+      '<span class="chip chip--categoria">' + categoria.texto + "</span>";
+  }
+
+  /**
+   * Genera el SVG de una silueta frontal. Las medidas dependen de:
+   *   - nivel: ancho de cintura, caderas, extremidades y cabeza
+   *   - sexo: hombros más anchos (hombre) o caderas más marcadas (mujer)
+   *   - contextura: escala la estructura ósea (hombros y extremidades)
+   */
+  function crearSvgFigura(nivel, sexo, contextura, descripcion) {
+    var cx = 135;
+    var esMujer = sexo === "mujer";
+    var f = contextura === "pequena" ? 0.88 : (contextura === "grande" ? 1.14 : 1);
+
+    // Anchuras (semianchos) en unidades del viewBox
+    var cintura = [22, 27, 35, 45, 56][nivel];
+    var hombros = ((esMujer ? 31 : 38) + nivel * 2) * f;
+    if (esMujer && nivel < 2) { cintura -= 4; }
+    var caderas = cintura + (esMujer ? 9 : 2);
+    var grosorBrazo = (9 + nivel * 2.5) * f;
+    var anchoPierna = (15 + nivel * 3.5) * f;
+    var radioCabeza = 19 + nivel * 1.2;
+    var cabezaY = 52;
+
+    // Coordenadas calculadas
+    var xBrazo = cx - Math.max(cintura, caderas) - grosorBrazo / 2 - 5;
+    var xBrazoD = cx + (cx - xBrazo);
+    var s = [];
+
+    s.push('<svg viewBox="0 0 270 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + descripcion + '">');
+
+    // Fondo y sombra
+    s.push('<circle class="figura__fondo" cx="' + cx + '" cy="150" r="122"/>');
+    s.push('<ellipse class="figura__sombra" cx="' + cx + '" cy="268" rx="' + (52 + nivel * 5) + '" ry="6"/>');
+
+    // Guías pedagógicas
+    var guias = [[90, "hombros"], [138, "cintura"], [176, "caderas"]];
+    for (var i = 0; i < guias.length; i++) {
+      s.push('<line class="figura__guia" x1="20" y1="' + guias[i][0] + '" x2="218" y2="' + guias[i][0] + '"/>');
+      s.push('<text class="figura__texto" x="222" y="' + (guias[i][0] + 3) + '">' + guias[i][1] + "</text>");
+    }
+
+    // Pelo largo (detrás de la cabeza) para mujer
+    if (esMujer) {
+      s.push('<rect class="figura__pelo" x="' + (cx - radioCabeza - 5) + '" y="' + (cabezaY - radioCabeza - 4) +
+        '" width="' + (radioCabeza * 2 + 10) + '" height="' + (radioCabeza * 2 + 36) + '" rx="' + (radioCabeza + 4) + '"/>');
+    }
+
+    // Brazos
+    s.push('<path class="figura__miembro" stroke-width="' + grosorBrazo + '" d="M' + (cx - hombros + 4) + ' 94 L' + xBrazo + ' 168"/>');
+    s.push('<path class="figura__miembro" stroke-width="' + grosorBrazo + '" d="M' + (cx + hombros - 4) + ' 94 L' + xBrazoD + ' 168"/>');
+
+    // Piernas
+    s.push('<rect class="figura__cuerpo" x="' + (cx - anchoPierna - 1.5) + '" y="172" width="' + anchoPierna + '" height="84" rx="' + (anchoPierna / 2) + '"/>');
+    s.push('<rect class="figura__cuerpo" x="' + (cx + 1.5) + '" y="172" width="' + anchoPierna + '" height="84" rx="' + (anchoPierna / 2) + '"/>');
+
+    // Cuello
+    s.push('<rect class="figura__cuerpo" x="' + (cx - 8 * f) + '" y="66" width="' + (16 * f) + '" height="22" rx="6"/>');
+
+    // Torso
+    var L = function (d) { return cx - d; };
+    var R = function (d) { return cx + d; };
+    s.push('<path class="figura__cuerpo" d="' +
+      "M" + (L(hombros) + 10) + " 80 Q" + L(hombros) + " 80 " + L(hombros) + " 94 " +
+      "C" + L(hombros) + " 118 " + L(cintura) + " 118 " + L(cintura) + " 138 " +
+      "C" + L(cintura) + " 158 " + L(caderas) + " 160 " + L(caderas) + " 182 " +
+      "L" + R(caderas) + " 182 " +
+      "C" + R(caderas) + " 160 " + R(cintura) + " 158 " + R(cintura) + " 138 " +
+      "C" + R(cintura) + " 118 " + R(hombros) + " 118 " + R(hombros) + " 94 " +
+      "Q" + R(hombros) + " 80 " + (R(hombros) - 10) + ' 80 Z"/>');
+
+    // Cabeza
+    s.push('<circle class="figura__cuerpo" cx="' + cx + '" cy="' + cabezaY + '" r="' + radioCabeza + '"/>');
+
+    // Pelo superior (flequillo / corto)
+    var top = cabezaY - radioCabeza - 4;
+    if (esMujer) {
+      s.push('<path class="figura__pelo" d="M' + (cx - radioCabeza - 2) + " " + (cabezaY - 2) + " Q" + (cx - radioCabeza) + " " + top +
+        " " + cx + " " + top + " Q" + (cx + radioCabeza) + " " + top + " " + (cx + radioCabeza + 2) + " " + (cabezaY - 2) +
+        " Q" + (cx + 4) + " " + (cabezaY - radioCabeza + 6) + " " + (cx - radioCabeza - 2) + " " + (cabezaY - 2) + ' Z"/>');
+    } else {
+      s.push('<path class="figura__pelo" d="M' + (cx - radioCabeza) + " " + (cabezaY - 4) + " Q" + (cx - radioCabeza) + " " + top +
+        " " + cx + " " + top + " Q" + (cx + radioCabeza) + " " + top + " " + (cx + radioCabeza) + " " + (cabezaY - 4) +
+        " Q" + cx + " " + (cabezaY - radioCabeza + 2) + " " + (cx - radioCabeza) + " " + (cabezaY - 4) + ' Z"/>');
+    }
+
+    // Ojos
+    s.push('<circle class="figura__ojo" cx="' + (cx - 7) + '" cy="' + (cabezaY + 3) + '" r="2"/>');
+    s.push('<circle class="figura__ojo" cx="' + (cx + 7) + '" cy="' + (cabezaY + 3) + '" r="2"/>');
+
+    s.push("</svg>");
+    return s.join("");
+  }
 
   /**
    * Obtiene el ajuste de los umbrales según la contextura corporal.

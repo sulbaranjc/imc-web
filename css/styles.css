@@ -43,7 +43,12 @@ body {
   color: var(--color-texto);
   background-color: var(--color-fondo);
   line-height: 1.6;
-  min-height: 100vh;
+  /* Una sola pantalla: header + contenido + footer */
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 /* --- Header --- */
@@ -51,18 +56,20 @@ body {
   background: linear-gradient(135deg, var(--color-primario), var(--color-primario-oscuro));
   color: #fff;
   text-align: center;
-  padding: 2rem 1rem 1.5rem;
+  padding: 1rem 1rem 0.9rem;
+  flex-shrink: 0;
 }
 
 .header h1 {
-  font-size: 1.75rem;
-  margin-bottom: 0.25rem;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  margin-bottom: 0.1rem;
 }
 
 .header > p {
   opacity: 0.85;
-  font-size: 1rem;
-  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  margin-bottom: 0.6rem;
 }
 
 /* --- Navegación --- */
@@ -73,26 +80,43 @@ body {
   flex-wrap: wrap;
 }
 
-.nav a {
+.nav a,
+.nav button {
   color: #fff;
   text-decoration: none;
   padding: 0.4rem 1rem;
+  border: none;
   border-radius: 2rem;
   font-size: 0.875rem;
+  font-family: var(--fuente);
+  cursor: pointer;
   background: rgba(255, 255, 255, 0.15);
   transition: background 0.2s;
 }
 
 .nav a:hover,
-.nav a:focus {
+.nav a:focus,
+.nav button:hover,
+.nav button:focus-visible {
   background: rgba(255, 255, 255, 0.3);
 }
 
 /* --- Contenedor principal --- */
 .contenedor {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
   max-width: var(--max-ancho);
   margin: 0 auto;
-  padding: 1.5rem 1rem;
+  padding: 1rem;
+  display: flex;
+  align-items: center;
+  overflow-y: auto; /* solo como respaldo en pantallas muy bajas */
+}
+
+.contenedor > .seccion {
+  width: 100%;
+  margin: auto;
 }
 
 /* --- Secciones --- */
@@ -169,6 +193,31 @@ body {
   display: flex;
   gap: 0.75rem;
   margin-top: 0.5rem;
+}
+
+/* Formulario compacto en dos columnas */
+.formulario__rejilla {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 1rem;
+}
+
+.formulario .campo {
+  margin-bottom: 0.75rem;
+}
+
+.formulario fieldset {
+  padding: 1.25rem 1.5rem;
+}
+
+@media (min-width: 600px) {
+  .formulario__rejilla {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .campo--completo {
+    grid-column: 1 / -1;
+  }
 }
 
 /* --- Botones --- */
@@ -274,6 +323,87 @@ body {
   padding-bottom: 2.5rem; /* espacio para las etiquetas de la barra */
   box-shadow: none;
   animation: none;
+}
+
+/* --- Ilustración del resultado --- */
+.resultado--bajo { --figura: var(--color-info); --figura-claro: var(--color-info-claro); }
+.resultado--normal { --figura: var(--color-exito); --figura-claro: var(--color-exito-claro); }
+.resultado--sobrepeso { --figura: var(--color-advertencia); --figura-claro: var(--color-advertencia-claro); }
+.resultado--obesidad { --figura: var(--color-peligro); --figura-claro: var(--color-peligro-claro); }
+
+.figura {
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.figura__svg svg {
+  width: 100%;
+  max-width: 260px;
+  max-height: 38vh;
+  height: auto;
+}
+
+.figura__fondo { fill: var(--figura-claro, var(--color-fondo)); }
+.figura__sombra { fill: rgba(15, 23, 42, 0.12); }
+.figura__cuerpo { fill: var(--figura, var(--color-primario)); }
+.figura__miembro {
+  fill: none;
+  stroke: var(--figura, var(--color-primario));
+  stroke-linecap: round;
+}
+.figura__pelo { fill: var(--color-texto); }
+.figura__ojo { fill: #fff; }
+.figura__guia {
+  stroke: var(--color-texto-suave);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  opacity: 0.45;
+}
+.figura__texto {
+  font-size: 9px;
+  fill: var(--color-texto-suave);
+  font-family: var(--fuente);
+}
+
+.figura__chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.chip {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.65rem;
+  border-radius: 2rem;
+  background: var(--color-fondo);
+  color: var(--color-texto-suave);
+  border: 1px solid var(--color-borde);
+}
+
+.chip--categoria {
+  background: var(--figura-claro);
+  border-color: transparent;
+  color: var(--color-texto);
+}
+
+.modal {
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.modal--ancho {
+  width: min(94vw, 720px);
+}
+
+.modal__contenido {
+  margin-bottom: 0;
+}
+
+.modal .aviso {
+  margin-bottom: 0;
 }
 
 .modal__acciones {
@@ -487,8 +617,10 @@ tbody tr:last-child {
 
 /* --- Footer --- */
 .footer {
+  flex-shrink: 0;
   text-align: center;
-  padding: 1.5rem 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--color-superficie);
   border-top: 1px solid var(--color-borde);
   color: var(--color-texto-suave);
   font-size: 0.85rem;

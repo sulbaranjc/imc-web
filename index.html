@@ -12,54 +12,55 @@
   <header class="header">
     <h1>Calculadora de IMC</h1>
     <p>Índice de Masa Corporal</p>
-    <nav class="nav" aria-label="Navegación principal">
-      <a href="#calculadora">Calculadora</a>
-      <a href="#que-es">¿Qué es el IMC?</a>
-      <a href="#categorias">Categorías</a>
+    <nav class="nav" aria-label="Información adicional">
+      <button type="button" data-modal="modal-que-es">¿Qué es el IMC?</button>
+      <button type="button" data-modal="modal-categorias">Categorías</button>
+      <button type="button" data-modal="modal-aviso">Aviso importante</button>
     </nav>
   </header>
 
   <main class="contenedor">
 
-    <!-- Sección: Calculadora -->
+    <!-- Calculadora -->
     <section id="calculadora" class="seccion">
-      <h2>Calcula tu IMC</h2>
       <form id="imc-form" class="formulario">
         <fieldset>
-          <legend>Introduce tus datos</legend>
+          <legend>Calcula tu IMC: introduce tus datos</legend>
 
-          <div class="campo">
-            <label for="peso">Peso (kg)</label>
-            <input type="number" id="peso" name="peso" min="1" max="500" step="0.1" placeholder="Ej: 70" required>
-          </div>
+          <div class="formulario__rejilla">
+            <div class="campo">
+              <label for="peso">Peso (kg)</label>
+              <input type="number" id="peso" name="peso" min="1" max="500" step="0.1" placeholder="Ej: 70" required>
+            </div>
 
-          <div class="campo">
-            <label for="altura">Altura (cm)</label>
-            <input type="number" id="altura" name="altura" min="30" max="300" step="1" placeholder="Ej: 175" required>
-          </div>
+            <div class="campo">
+              <label for="altura">Altura (cm)</label>
+              <input type="number" id="altura" name="altura" min="30" max="300" step="1" placeholder="Ej: 175" required>
+            </div>
 
-          <div class="campo">
-            <label for="edad">Edad (años)</label>
-            <input type="number" id="edad" name="edad" min="2" max="120" step="1" placeholder="Ej: 30" required>
-          </div>
+            <div class="campo">
+              <label for="edad">Edad (años)</label>
+              <input type="number" id="edad" name="edad" min="2" max="120" step="1" placeholder="Ej: 30" required>
+            </div>
 
-          <div class="campo">
-            <label for="sexo">Sexo</label>
-            <select id="sexo" name="sexo" required>
-              <option value="" disabled selected>Selecciona tu sexo</option>
-              <option value="hombre">Hombre</option>
-              <option value="mujer">Mujer</option>
-            </select>
-          </div>
+            <div class="campo">
+              <label for="sexo">Sexo</label>
+              <select id="sexo" name="sexo" required>
+                <option value="" disabled selected>Selecciona tu sexo</option>
+                <option value="hombre">Hombre</option>
+                <option value="mujer">Mujer</option>
+              </select>
+            </div>
 
-          <div class="campo">
-            <label for="contextura">Contextura corporal</label>
-            <select id="contextura" name="contextura" required>
-              <option value="" disabled selected>Selecciona tu contextura</option>
-              <option value="pequena">Pequeña (huesos finos, muñeca estrecha)</option>
-              <option value="mediana">Mediana</option>
-              <option value="grande">Grande (huesos anchos, muñeca gruesa)</option>
-            </select>
+            <div class="campo campo--completo">
+              <label for="contextura">Contextura corporal</label>
+              <select id="contextura" name="contextura" required>
+                <option value="" disabled selected>Selecciona tu contextura</option>
+                <option value="pequena">Pequeña (huesos finos, muñeca estrecha)</option>
+                <option value="mediana">Mediana</option>
+                <option value="grande">Grande (huesos anchos, muñeca gruesa)</option>
+              </select>
+            </div>
           </div>
 
           <div class="botones">
@@ -76,6 +77,10 @@
           <button type="button" class="modal__cerrar" id="modal-cerrar" aria-label="Cerrar resultado">&times;</button>
         </div>
         <div id="resultado" class="resultado">
+          <figure class="figura">
+            <div id="figura-svg" class="figura__svg"></div>
+            <figcaption id="figura-chips" class="figura__chips"></figcaption>
+          </figure>
           <p class="resultado__valor">Tu IMC es: <strong id="imc-valor"></strong></p>
           <p class="resultado__categoria" id="imc-categoria"></p>
           <p class="resultado__detalle" id="imc-detalle"></p>
@@ -94,57 +99,65 @@
       </dialog>
     </section>
 
-    <!-- Sección: ¿Qué es el IMC? -->
-    <section id="que-es" class="seccion">
-      <article>
-        <h2>¿Qué es el IMC?</h2>
-        <p>
-          El <strong>Índice de Masa Corporal (IMC)</strong> es una medida que relaciona el peso
-          y la altura de una persona para estimar si tiene un peso saludable. Fue desarrollado por
-          el matemático belga <em>Adolphe Quetelet</em> en 1832 y es utilizado por la
-          <strong>Organización Mundial de la Salud (OMS)</strong> como referencia internacional.
-        </p>
+  </main>
 
-        <figure class="formula">
-          <p>IMC = peso (kg) / altura (m)<sup>2</sup></p>
-          <figcaption>Fórmula del Índice de Masa Corporal</figcaption>
-        </figure>
+  <!-- Modal: ¿Qué es el IMC? -->
+  <dialog id="modal-que-es" class="modal modal--ancho" aria-labelledby="titulo-que-es">
+    <div class="modal__cabecera">
+      <h2 id="titulo-que-es">¿Qué es el IMC?</h2>
+      <button type="button" class="modal__cerrar" data-cerrar aria-label="Cerrar">&times;</button>
+    </div>
+    <article class="seccion modal__contenido">
+      <p>
+        El <strong>Índice de Masa Corporal (IMC)</strong> es una medida que relaciona el peso
+        y la altura de una persona para estimar si tiene un peso saludable. Fue desarrollado por
+        el matemático belga <em>Adolphe Quetelet</em> en 1832 y es utilizado por la
+        <strong>Organización Mundial de la Salud (OMS)</strong> como referencia internacional.
+      </p>
 
-        <h3>Ejemplo de cálculo</h3>
-        <p>
-          Una persona que pesa <strong>70 kg</strong> y mide <strong>1,75 m</strong>:
-        </p>
-        <p class="ejemplo-calculo">
-          IMC = 70 / (1,75 &times; 1,75) = 70 / 3,0625 = <strong>22,9</strong>
-        </p>
-        <p>
-          Un IMC de 22,9 se clasifica como <strong>peso normal</strong> según la OMS.
-        </p>
+      <figure class="formula">
+        <p>IMC = peso (kg) / altura (m)<sup>2</sup></p>
+        <figcaption>Fórmula del Índice de Masa Corporal</figcaption>
+      </figure>
 
-        <h3>Influencia de la edad</h3>
-        <p>
-          La interpretación del IMC varía según la edad. En <strong>niños y adolescentes</strong>
-          (2-17 años), se utilizan percentiles ajustados por edad y sexo, ya que el cuerpo está
-          en desarrollo. En <strong>adultos mayores</strong> (65+ años), los rangos saludables
-          son más amplios (IMC 23-30) porque un peso ligeramente superior protege contra la
-          osteoporosis y la pérdida de masa muscular asociada al envejecimiento.
-        </p>
+      <h3>Ejemplo de cálculo</h3>
+      <p>
+        Una persona que pesa <strong>70 kg</strong> y mide <strong>1,75 m</strong>:
+      </p>
+      <p class="ejemplo-calculo">
+        IMC = 70 / (1,75 &times; 1,75) = 70 / 3,0625 = <strong>22,9</strong>
+      </p>
+      <p>
+        Un IMC de 22,9 se clasifica como <strong>peso normal</strong> según la OMS.
+      </p>
 
-        <h3>Influencia de la contextura corporal</h3>
-        <p>
-          La <strong>contextura</strong> o complexión corporal se refiere al grosor de la
-          estructura ósea. Una persona de contextura <strong>grande</strong> (huesos anchos,
-          muñeca gruesa) tiene naturalmente más masa ósea, por lo que un IMC algo mayor puede
-          ser saludable. Lo contrario ocurre con una contextura <strong>pequeña</strong>.
-          Se puede estimar midiendo la circunferencia de la muñeca en relación con la altura.
-        </p>
-      </article>
-    </section>
+      <h3>Influencia de la edad</h3>
+      <p>
+        La interpretación del IMC varía según la edad. En <strong>niños y adolescentes</strong>
+        (2-17 años), se utilizan percentiles ajustados por edad y sexo, ya que el cuerpo está
+        en desarrollo. En <strong>adultos mayores</strong> (65+ años), los rangos saludables
+        son más amplios (IMC 23-30) porque un peso ligeramente superior protege contra la
+        osteoporosis y la pérdida de masa muscular asociada al envejecimiento.
+      </p>
 
-    <!-- Sección: Categorías OMS -->
-    <section id="categorias" class="seccion">
-      <h2>Categorías según la OMS</h2>
+      <h3>Influencia de la contextura corporal</h3>
+      <p>
+        La <strong>contextura</strong> o complexión corporal se refiere al grosor de la
+        estructura ósea. Una persona de contextura <strong>grande</strong> (huesos anchos,
+        muñeca gruesa) tiene naturalmente más masa ósea, por lo que un IMC algo mayor puede
+        ser saludable. Lo contrario ocurre con una contextura <strong>pequeña</strong>.
+        Se puede estimar midiendo la circunferencia de la muñeca en relación con la altura.
+      </p>
+    </article>
+  </dialog>
 
+  <!-- Modal: Categorías OMS -->
+  <dialog id="modal-categorias" class="modal modal--ancho" aria-labelledby="titulo-categorias">
+    <div class="modal__cabecera">
+      <h2 id="titulo-categorias">Categorías según la OMS</h2>
+      <button type="button" class="modal__cerrar" data-cerrar aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="seccion modal__contenido">
       <h3>Adultos (18-64 años)</h3>
       <div class="tabla-responsive">
         <table>
@@ -245,23 +258,26 @@
         En menores de 18 años, el IMC debe interpretarse mediante percentiles específicos
         por edad y sexo.
       </p>
-    </section>
+    </div>
+  </dialog>
 
-    <!-- Aviso lateral -->
+  <!-- Modal: Aviso importante -->
+  <dialog id="modal-aviso" class="modal" aria-labelledby="titulo-aviso">
+    <div class="modal__cabecera">
+      <h2 id="titulo-aviso">Aviso importante</h2>
+      <button type="button" class="modal__cerrar" data-cerrar aria-label="Cerrar">&times;</button>
+    </div>
     <aside class="aviso">
-      <h3>Aviso importante</h3>
       <p>
         El IMC es un indicador general orientativo. <strong>No sustituye una consulta médica
         profesional.</strong> Para una valoración completa de tu estado de salud, consulta
         con un profesional sanitario.
       </p>
     </aside>
-
-  </main>
+  </dialog>
 
   <footer class="footer">
-    <p>Proyecto educativo &mdash; Lenguaje de Marcas &mdash; FP DAM</p>
-    <p>&copy; 2026</p>
+    <p>By Ing. Juan Carlos Sulbaran</p>
   </footer>
 
   <script src="js/app.js"></script>
